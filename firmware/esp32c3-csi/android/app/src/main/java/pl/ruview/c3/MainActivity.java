@@ -56,6 +56,7 @@ public final class MainActivity extends Activity {
     private SharedPreferences prefs;
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback wifiCallback;
+    private volatile Network wifiNet;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -122,12 +123,12 @@ public final class MainActivity extends Activity {
         wifiCallback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(Network network) {
-                connectivity.bindProcessToNetwork(network);
+                wifiNet = network;
             }
 
             @Override
             public void onLost(Network network) {
-                connectivity.bindProcessToNetwork(null);
+                if (network.equals(wifiNet)) wifiNet = null;
             }
         };
         connectivity.requestNetwork(request, wifiCallback);
@@ -230,7 +231,12 @@ public final class MainActivity extends Activity {
             String result;
             HttpURLConnection c = null;
             try {
-                c = (HttpURLConnection) new URL("http://" + address + path).openConnection();
+                URL url = new URL("http://" + address + path);
+                Network net = wifiNet;
+                /* Only the setup AP (192.168.4.x) has no internet and needs a pinned
+                   network; everything else uses the normal default route. */
+                c = (HttpURLConnection) (address.startsWith("192.168.4.") && net != null
+                        ? net.openConnection(url) : url.openConnection());
                 c.setConnectTimeout(4000);
                 c.setReadTimeout(6000);
                 if (body != null) {
