@@ -2,7 +2,7 @@ name: Android server experiment
 on:
   push:
     branches: [esp32c3-port]
-    paths: ['.github/workflows/android-server-experiment.yml']
+    paths: ['.github/workflows/android-server-experiment.yml', 'v2/crates/wifi-densepose-sensing-server/Cargo.toml']
   workflow_dispatch:
 permissions:
   contents: read
