@@ -1,5 +1,8 @@
 name: Android server experiment
 on:
+  push:
+    branches: [esp32c3-port]
+    paths: ['.github/workflows/android-server-experiment.yml']
   workflow_dispatch:
 permissions:
   contents: read
