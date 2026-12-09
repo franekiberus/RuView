@@ -20,7 +20,7 @@ public final class WebActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
-        web.loadUrl("http://127.0.0.1:" + ServerService.HTTP_PORT + "/observatory.html");
+        web.loadUrl("http://127.0.0.1:" + ServerService.HTTP_PORT + "/ui/observatory.html");
     }
 
     @Override

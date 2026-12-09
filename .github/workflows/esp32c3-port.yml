@@ -75,7 +75,7 @@ jobs:
           mkdir -p $APP/assets/ui/vendor/three/build $APP/assets/ui/vendor/three/examples
           cp package/build/three.module.js $APP/assets/ui/vendor/three/build/
           cp -r package/examples/jsm $APP/assets/ui/vendor/three/examples/jsm
-          sed -i 's#https://unpkg.com/three@0.160.0/build/three.module.js#/vendor/three/build/three.module.js#; s#https://unpkg.com/three@0.160.0/examples/jsm/#/vendor/three/examples/jsm/#' $APP/assets/ui/observatory.html
+          sed -i 's#https://unpkg.com/three@0.160.0/build/three.module.js#/ui/vendor/three/build/three.module.js#; s#https://unpkg.com/three@0.160.0/examples/jsm/#/ui/vendor/three/examples/jsm/#' $APP/assets/ui/observatory.html
           ! grep -n 'unpkg.com' $APP/assets/ui/observatory.html
           du -sh $APP/assets/ui $APP/jniLibs
       - run: gradle -p firmware/esp32c3-csi/android --no-daemon assembleDebug
