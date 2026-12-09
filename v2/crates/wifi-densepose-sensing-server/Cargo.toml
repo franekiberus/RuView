@@ -174,3 +174,8 @@ base64 = "0.21"
 name = "mqtt_throughput"
 harness = false
 required-features = ["mqtt"]
+
+# Android build only (esp32c3-port fork): some transitive crates use native-tls,
+# and Android has no system OpenSSL, so compile a bundled copy for that target.
+[target.'cfg(target_os = "android")'.dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
