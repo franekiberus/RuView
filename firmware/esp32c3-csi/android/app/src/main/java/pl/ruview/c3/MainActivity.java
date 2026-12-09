@@ -67,7 +67,7 @@ public final class MainActivity extends Activity {
         int p = (int) (16 * getResources().getDisplayMetrics().density);
         root.setPadding(p, p, p, p);
 
-        label(root, "Połączenie z ESP32-C3");
+        label(root, "Połączenie z ESP32-C3 (aplikacja build-6)");
         device = field(root, "Adres IP urządzenia", "device", "192.168.4.1", InputType.TYPE_CLASS_TEXT);
         code = field(root, "Kod dostępu (8 cyfr z portu szeregowego)", "code", "", InputType.TYPE_CLASS_NUMBER);
         label(root, "Konfiguracja");
@@ -225,6 +225,22 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private Network networkFor(String address) {
+        String[] t = address.split("\\.");
+        if (t.length != 4) return null;
+        String prefix = t[0] + "." + t[1] + "." + t[2] + ".";
+        for (Network n : connectivity.getAllNetworks()) {
+            NetworkCapabilities caps = connectivity.getNetworkCapabilities(n);
+            android.net.LinkProperties lp = connectivity.getLinkProperties(n);
+            if (caps == null || lp == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
+            for (android.net.LinkAddress la : lp.getLinkAddresses()) {
+                java.net.InetAddress a = la.getAddress();
+                if (a instanceof java.net.Inet4Address && a.getHostAddress().startsWith(prefix)) return n;
+            }
+        }
+        return null;
+    }
+
     private void request(String address, String path, String auth, String body) {
         status.setText("Łączenie…");
         new Thread(() -> {
@@ -232,11 +248,10 @@ public final class MainActivity extends Activity {
             HttpURLConnection c = null;
             try {
                 URL url = new URL("http://" + address + path);
-                Network net = wifiNet;
-                /* Only the setup AP (192.168.4.x) has no internet and needs a pinned
-                   network; everything else uses the normal default route. */
-                c = (HttpURLConnection) (address.startsWith("192.168.4.") && net != null
-                        ? net.openConnection(url) : url.openConnection());
+                /* Use the Wi-Fi network whose subnet contains the board; this works for
+                   both the setup AP (no internet) and the home network. */
+                Network net = networkFor(address);
+                c = (HttpURLConnection) (net != null ? net.openConnection(url) : url.openConnection());
                 c.setConnectTimeout(4000);
                 c.setReadTimeout(6000);
                 if (body != null) {
