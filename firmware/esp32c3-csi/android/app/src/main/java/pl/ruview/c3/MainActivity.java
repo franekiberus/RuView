@@ -323,7 +323,11 @@ public final class MainActivity extends Activity {
         }
         if (polling) stopStream();      // both listen on UDP 5005
         startService(new Intent(this, SensorService.class).setAction(SensorService.ACTION_STOP));
-        startForegroundService(new Intent(this, ServerService.class));
+        String ip = localIp();
+        String allow = ip.matches("[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+")
+                ? ip.substring(0, ip.lastIndexOf('.')) + ".0/24" : "";
+        startForegroundService(new Intent(this, ServerService.class)
+                .putExtra(ServerService.EXTRA_ALLOW, allow));
         Hub.serverLog("Uruchamianie…");
     }
 

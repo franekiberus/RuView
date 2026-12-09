@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class ServerService extends Service {
     static final String ACTION_STOP = "pl.ruview.c3.SERVER_STOP";
+    static final String EXTRA_ALLOW = "allow";
     static final int HTTP_PORT = 8080, WS_PORT = 8765, UDP_PORT = 5005;
     private static final String CHANNEL = "server";
 
@@ -77,13 +78,25 @@ public final class ServerService extends Service {
             File ui = prepareUi();
             File binary = new File(getApplicationInfo().nativeLibraryDir, "libsensing_server.so");
             if (!binary.canExecute()) throw new IOException("Brak pliku serwera: " + binary);
-            ProcessBuilder pb = new ProcessBuilder(binary.getPath(),
+            java.util.List<String> cmd = new java.util.ArrayList<>(java.util.Arrays.asList(binary.getPath(),
                     "--source", "esp32",
                     "--http-port", String.valueOf(HTTP_PORT),
                     "--ws-port", String.valueOf(WS_PORT),
                     "--udp-port", String.valueOf(UDP_PORT),
                     "--ui-path", ui.getPath(),
-                    "--bind-addr", "127.0.0.1");
+                    "--bind-addr", "127.0.0.1"));
+            // The board is on the LAN: accept UDP only from the phone's own subnet.
+            String allow = intent.getStringExtra(EXTRA_ALLOW);
+            if (allow != null && allow.matches("[0-9.]+/[0-9]+")) {
+                cmd.add("--udp-bind");
+                cmd.add("0.0.0.0");
+                cmd.add("--udp-allow");
+                cmd.add(allow);
+                Hub.serverLog("UDP z sieci: " + allow);
+            } else {
+                Hub.serverLog("Brak adresu Wi-Fi telefonu: UDP tylko lokalnie (płytka nie połączy się)");
+            }
+            ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(getFilesDir());
             pb.redirectErrorStream(true);
             Map<String, String> env = pb.environment();
